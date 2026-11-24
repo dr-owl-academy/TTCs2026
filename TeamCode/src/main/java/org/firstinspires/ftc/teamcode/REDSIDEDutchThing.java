@@ -21,7 +21,7 @@ import java.util.Collections;
 import java.util.List;
 
 @TeleOp(name = "Red River AI Control")
-public class RedRiverAIControl extends OpMode {
+public class REDSIDEDutchThing extends OpMode {
 
     // =========================================================
     // ROBOT AND OBSTACLE CONSTANTS
