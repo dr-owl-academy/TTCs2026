@@ -154,7 +154,7 @@ public class RedUpperPathing extends OpMode {
                 "limelight"
         );
 
-        limelight.pipelineSwitch(0);
+        limelight.pipelineSwitch(2);
         limelight.start();
 
         telemetry.addLine("Red River Autonomous Ready");
