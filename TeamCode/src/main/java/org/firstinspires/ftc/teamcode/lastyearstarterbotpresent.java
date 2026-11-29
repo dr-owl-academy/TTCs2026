@@ -70,7 +70,7 @@ public class lastyearstarterbotpresent extends OpMode {
          * intakemotor
          */
         intakeMotor =
-                hardwareMap.get(DcMotorEx.class, "intakemotor");
+                hardwareMap.get(DcMotorEx.class, "intake");
 
         /*
          * Symmetric drivetrain:
