@@ -1,133 +1,67 @@
 package org.firstinspires.ftc.teamcode;
 
-import com.bylazar.telemetry.PanelsTelemetry;
-import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-@TeleOp
+@TeleOp(name = "Flywheel Speed Adjust", group = "TeleOp")
 public class river_shooter_code extends OpMode {
-    
 
-    // Hardware and tuning variables
-    public DcMotorEx flywheelMotor;
-    public double highVelocity = 1500;
-    public double lowVelocity = 900;
-    public double curTargetVelocity = highVelocity;
+    private DcMotorEx shooter;
 
-    // PIDF constants: adjusted using the gamepad
-    public double p = 0.0;
-    public double f = 15.58;
+    // Motor name in robot configuration
+    private static final String SHOOTER_NAME = "pollenFlywheel";
 
-    // Step adjustment sensitivity
-    public double[] stepSizes = {10.0, 1.0, 0.1, 0.01, 0.001};
-    public int stepIndex = 1;
+    // Current target velocity in ticks per second
+    private double targetVelocity = 0;
 
-    // ADDED: Panels telemetry
-    private TelemetryManager panelsTelemetry;
+    // How much the speed changes each time you press D-pad up or down
+    private static final double VELOCITY_STEP = 50;
 
-    // ADDED: previous button states for one adjustment per press
-    private boolean previousY = false;
-    private boolean previousB = false;
-    private boolean previousLeft = false;
-    private boolean previousRight = false;
-    private boolean previousUp = false;
-    private boolean previousDown = false;
+    // Button edge tracking so it only changes once per press
+    private boolean lastUp = false;
+    private boolean lastDown = false;
 
     @Override
     public void init() {
-        flywheelMotor = hardwareMap.get(DcMotorEx.class, "flywheel");
-        flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor.setDirection(DcMotor.Direction.REVERSE);
+        shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
+        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter.setVelocity(0);
 
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(p, 0, 0, f);
-        flywheelMotor.setPIDFCoefficients(
-                DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-
-        // ADDED: initialize Panels and send status to both displays
-        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
-        panelsTelemetry.debug("Init Complete");
-        panelsTelemetry.debug("Y: High/Low velocity | B: Step size");
-        panelsTelemetry.debug("D-pad Left/Right: F | Up/Down: P");
-        panelsTelemetry.update(telemetry);
+        telemetry.addLine("Flywheel Speed Adjust ready");
+        telemetry.addLine("D-pad UP = increase speed");
+        telemetry.addLine("D-pad DOWN = decrease speed");
+        telemetry.update();
     }
 
     @Override
     public void loop() {
-        // Read button states once per loop
-        boolean y = gamepad1.y;
-        boolean b = gamepad1.b;
-        boolean left = gamepad1.dpad_left;
-        boolean right = gamepad1.dpad_right;
-        boolean up = gamepad1.dpad_up;
-        boolean down = gamepad1.dpad_down;
-
-        // CHANGED: toggle only once per Y press
-        if (y && !previousY) {
-            if (curTargetVelocity == highVelocity) {
-                curTargetVelocity = lowVelocity;
-            } else {
-                curTargetVelocity = highVelocity;
-            }
+        // D-pad up increases speed
+        if (gamepad1.dpad_up && !lastUp) {
+            targetVelocity += VELOCITY_STEP;
         }
 
-        // CHANGED: cycle step size only once per B press
-        if (b && !previousB) {
-            stepIndex = (stepIndex + 1) % stepSizes.length;
+        // D-pad down decreases speed (won't go below 0)
+        if (gamepad1.dpad_down && !lastDown) {
+            targetVelocity = Math.max(0, targetVelocity - VELOCITY_STEP);
         }
 
-        // CHANGED: adjust F only once per D-pad press
-        if (left && !previousLeft) {
-            f -= stepSizes[stepIndex];
-        }
-        if (right && !previousRight) {
-            f += stepSizes[stepIndex];
-        }
+        lastUp = gamepad1.dpad_up;
+        lastDown = gamepad1.dpad_down;
 
-        // CHANGED: adjust P only once per D-pad press
-        if (up && !previousUp) {
-            p += stepSizes[stepIndex];
-        }
-        if (down && !previousDown) {
-            p -= stepSizes[stepIndex];
-        }
+        // Apply the target velocity
+        shooter.setVelocity(targetVelocity);
 
-        previousY = y;
-        previousB = b;
-        previousLeft = left;
-        previousRight = right;
-        previousUp = up;
-        previousDown = down;
-
-        // Apply PIDF coefficients and command motor velocity
-        PIDFCoefficients newPIDF = new PIDFCoefficients(p, 0, 0, f);
-        flywheelMotor.setPIDFCoefficients(
-                DcMotor.RunMode.RUN_USING_ENCODER, newPIDF);
-        flywheelMotor.setVelocity(curTargetVelocity);
-
-        // Gather performance data; velocity units are encoder ticks/sec
-        double curVelocity = flywheelMotor.getVelocity();
-        double error = curTargetVelocity - curVelocity;
-
-        // FIXED: Panels Graph reads numeric key/value telemetry.
-        // Use addData(), not graph(), with this Panels API.
-        panelsTelemetry.addData("Target Velocity", curTargetVelocity);
-        panelsTelemetry.addData("Actual Velocity", curVelocity);
-        panelsTelemetry.addData("Velocity Error", error);
-        panelsTelemetry.addData("Tuning P", p);
-        panelsTelemetry.addData("Tuning F", f);
-        panelsTelemetry.addData("Current Step Size", stepSizes[stepIndex]);
-
-        // ADDED: send to Panels and Driver Hub
-        panelsTelemetry.update(telemetry);
+        // Telemetry
+        telemetry.addData("Target Velocity", "%.0f ticks/sec", targetVelocity);
+        telemetry.addData("Actual Velocity", "%.0f ticks/sec", shooter.getVelocity());
+        telemetry.addLine("D-pad UP = +speed | D-pad DOWN = -speed");
+        telemetry.update();
     }
 
-    // ADDED: stop the flywheel when the OpMode ends
     @Override
     public void stop() {
-        flywheelMotor.setPower(0);
+        shooter.setVelocity(0);
     }
 }
