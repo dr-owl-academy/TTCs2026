@@ -10,9 +10,11 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 public class river_shooter_code extends OpMode {
 
     private DcMotorEx shooter;
+    private DcMotorEx transfer;
 
     // Motor name in robot configuration
     private static final String SHOOTER_NAME = "pollenShooter";
+    private static final String TRANSFER_NAME = "transfer";
 
     // Current target velocity in ticks per second
     private double targetVelocity = 0;
@@ -27,9 +29,12 @@ public class river_shooter_code extends OpMode {
     @Override
     public void init() {
         shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
+        shooter = hardwareMap.get(DcMotorEx.class, TRANSFER_NAME);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setVelocity(0);
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
         telemetry.addLine("Flywheel Speed Adjust ready");
         telemetry.addLine("D-pad UP = increase speed");
         telemetry.addLine("D-pad DOWN = decrease speed");
