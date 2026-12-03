@@ -5,13 +5,13 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-@TeleOp(name = "Flywheel Speed Adjust", group = "TeleOp")
+@TeleOp(name = "river_shooter_code", group = "TeleOp")
 public class river_shooter_code extends OpMode {
 
     private DcMotorEx shooter;
 
     // Motor name in robot configuration
-    private static final String SHOOTER_NAME = "pollenFlywheel";
+    private static final String SHOOTER_NAME = "pollenShooter";
 
     // Current target velocity in ticks per second
     private double targetVelocity = 0;
