@@ -10,13 +10,12 @@ public class river_intake_0 extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        // Initialize the servo
+
         turret = hardwareMap.get(Servo.class, "turret");
 
-        // Wait for the driver to press Play
+
         waitForStart();
 
-        // Move to position 0
         turret.setPosition(0);
     }
 }
