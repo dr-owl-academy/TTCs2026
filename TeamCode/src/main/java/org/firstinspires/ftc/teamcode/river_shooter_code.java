@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @TeleOp(name = "river_shooter_code", group = "TeleOp")
 public class river_shooter_code extends OpMode {
@@ -28,7 +29,7 @@ public class river_shooter_code extends OpMode {
         shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setVelocity(0);
-
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         telemetry.addLine("Flywheel Speed Adjust ready");
         telemetry.addLine("D-pad UP = increase speed");
         telemetry.addLine("D-pad DOWN = decrease speed");
