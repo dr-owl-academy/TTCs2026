@@ -24,11 +24,11 @@ public class River_Distance_calc extends LinearOpMode {
     @Override
     public void runOpMode() {
         // Motors (match your config names)
-        motorRF = hardwareMap.get(DcMotor.class, "motorRF");
-        motorRB = hardwareMap.get(DcMotor.class, "motorRB");
-        motorLF = hardwareMap.get(DcMotor.class, "motorLF");
-        motorLB = hardwareMap.get(DcMotor.class, "motorLB");
-        intake  = hardwareMap.get(DcMotor.class, "intake motor");
+      //  motorRF = hardwareMap.get(DcMotor.class, "motorRF");
+        //motorRB = hardwareMap.get(DcMotor.class, "motorRB");
+        //motorLF = hardwareMap.get(DcMotor.class, "motorLF");
+        //motorLB = hardwareMap.get(DcMotor.class, "motorLB");
+       // intake  = hardwareMap.get(DcMotor.class, "intake motor");
 
         // Pinpoint
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");

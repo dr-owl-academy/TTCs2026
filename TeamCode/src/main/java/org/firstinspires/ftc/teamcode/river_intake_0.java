@@ -20,6 +20,8 @@ public class river_intake_0 extends LinearOpMode {
 
         while (opModeIsActive()) {
             turret.setPosition(0);
+            telemetry.addData("Turret Position", turret.getPosition());
+            telemetry.update();
         }
     }
 }
