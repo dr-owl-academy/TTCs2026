@@ -1,63 +1,51 @@
-package org.firstinspires.ftc.teamcode;
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+@TeleOp(name = "Data Collection - Pedro", group = "Testing")
+public class DataCollectionPedro extends OpMode {
 
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
+    private DcMotorEx flywheel;
+    private double targetSpeed = 1000;
 
-@TeleOp(name = "river_distance_calc", group = "Test")
-public class River_Distance_calc extends LinearOpMode {
+    // Your Pedro Pathing follower (adjust to how you initialize it)
+    private Follower follower;
 
-    private GoBildaPinpointDriver pinpoint;
-
-    // Optional: motors (not used for driving, just so the config matches)
-    private DcMotor motorRF, motorRB, motorLF, motorLB, intake;
-
-    private final double HIVE_X = 72.0;
-    private final double HIVE_Y = 72.0;
+    // HIVE coordinates (change to match your field)
+    private static final double HIVE_X = 72.0;
+    private static final double HIVE_Y = 72.0;
 
     @Override
-    public void runOpMode() {
-        // Motors (match your config names)
-      //  motorRF = hardwareMap.get(DcMotor.class, "motorRF");
-        //motorRB = hardwareMap.get(DcMotor.class, "motorRB");
-        //motorLF = hardwareMap.get(DcMotor.class, "motorLF");
-        //motorLB = hardwareMap.get(DcMotor.class, "motorLB");
-       // intake  = hardwareMap.get(DcMotor.class, "intake motor");
+    public void init() {
+        flywheel = hardwareMap.get(DcMotorEx.class, "flywheel");
+        flywheel.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        // Pinpoint
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
+        // Initialize your Pedro Pathing follower here
+        // follower = new Follower(...);
+    }
 
-        // Set starting position: 72, 72, 90 degrees
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 72, 72, AngleUnit.DEGREES, 90));
+    @Override
+    public void loop() {
+        // Update Pedro Pathing so pose stays current
+        follower.update();
 
-        telemetry.addLine("Push the robot by hand");
-        telemetry.addLine("Starting at 72, 72, 90");
+        // Change speed with d-pad
+        if (gamepad1.dpad_up)   targetSpeed += 10;
+        if (gamepad1.dpad_down) targetSpeed -= 10;
+        targetSpeed = Math.max(0, Math.min(3000, targetSpeed));
+
+        flywheel.setVelocity(targetSpeed);
+
+        // Get current pose from Pedro Pathing
+        Pose currentPose = follower.getPose();
+        double dist = Math.hypot(HIVE_X - currentPose.getX(), HIVE_Y - currentPose.getY());
+
+        telemetry.addData("Distance to HIVE", dist);
+        telemetry.addData("Target Velocity", targetSpeed);
+        telemetry.addData("Actual Velocity", flywheel.getVelocity());
+        telemetry.addLine("When shot scores, write down Distance and Target Velocity");
         telemetry.update();
-
-        waitForStart();
-
-        while (opModeIsActive()) {
-            pinpoint.update();
-
-            Pose2D pose = pinpoint.getPosition();
-
-            double x = pose.getX(DistanceUnit.INCH);
-            double y = pose.getY(DistanceUnit.INCH);
-            double heading = pose.getHeading(AngleUnit.DEGREES);
-
-            double distance = Math.hypot(HIVE_X - x, HIVE_Y - y);
-
-            telemetry.addData("X", "%.1f", x);
-            telemetry.addData("Y", "%.1f", y);
-            telemetry.addData("Heading", "%.1f", heading);
-            telemetry.addData("Distance to Hive", "%.1f", distance);
-            telemetry.update();
-        }
     }
 }

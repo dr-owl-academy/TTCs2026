@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp
-public class river_intake_0 extends LinearOpMode {
+public class river_turret_0 extends LinearOpMode {
     private Servo turret;
 
     @Override
