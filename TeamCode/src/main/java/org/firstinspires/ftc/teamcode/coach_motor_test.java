@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 @TeleOp(name = "coach_mecanum_motor_test")
-public class coach_motor_test extends OpMode {
+public class xcoach_motor_test extends OpMode {
 
     // Drivetrain motors
     private DcMotor leftFrontDrive;
