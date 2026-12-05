@@ -4,7 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+//hi
 @TeleOp(name = "river_shooter_code", group = "TeleOp")
 public class river_shooter_code extends OpMode {
 
@@ -28,6 +29,7 @@ public class river_shooter_code extends OpMode {
     @Override
     public void init() {
         shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setVelocity(0);
 
