@@ -12,7 +12,7 @@ public class river_shooter_code extends OpMode {
     private DcMotor transfer;
 
     // Motor names in robot configuration
-    private static final String SHOOTER_NAME = "pollenFlywheel";
+    private static final String SHOOTER_NAME = "pollenShooter";
     private static final String TRANSFER_NAME = "transfer";
 
     // Current target velocity in ticks per second
