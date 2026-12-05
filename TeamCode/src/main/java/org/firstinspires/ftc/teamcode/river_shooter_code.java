@@ -28,19 +28,16 @@ public class river_shooter_code extends OpMode {
 
     @Override
     public void init() {
-        shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter.setVelocity(0);
-
-        transfer = hardwareMap.get(DcMotor.class, TRANSFER_NAME);
-        transfer.setDirection(DcMotor.Direction.REVERSE);
-        transfer.setPower(1.0);   // max power while program is running
-
-        telemetry.addLine("Flywheel Speed Adjust ready");
-        telemetry.addLine("D-pad UP = increase speed");
-        telemetry.addLine("D-pad DOWN = decrease speed");
+        telemetry.addLine("=== Motors found in current config ===");
+        for (String name : hardwareMap.getAllNames(DcMotor.class)) {
+            telemetry.addLine("- " + name);
+        }
+        telemetry.addLine("=====================================");
         telemetry.update();
+
+        // Comment these out temporarily so it doesn't crash
+        // shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
+        // transfer = hardwareMap.get(DcMotor.class, TRANSFER_NAME);
     }
 
     @Override
