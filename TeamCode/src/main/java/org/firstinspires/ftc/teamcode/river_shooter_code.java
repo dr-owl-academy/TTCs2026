@@ -4,16 +4,15 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @TeleOp(name = "river_shooter_code", group = "TeleOp")
 public class river_shooter_code extends OpMode {
 
     private DcMotorEx shooter;
-    private DcMotorEx transfer;
+    private DcMotor transfer;
 
-    // Motor name in robot configuration
-    private static final String SHOOTER_NAME = "pollenShooter";
+    // Motor names in robot configuration
+    private static final String SHOOTER_NAME = "pollenFlywheel";
     private static final String TRANSFER_NAME = "transfer";
 
     // Current target velocity in ticks per second
@@ -29,12 +28,13 @@ public class river_shooter_code extends OpMode {
     @Override
     public void init() {
         shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
-        shooter = hardwareMap.get(DcMotorEx.class, TRANSFER_NAME);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         shooter.setVelocity(0);
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
-        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        transfer = hardwareMap.get(DcMotor.class, TRANSFER_NAME);
+        transfer.setDirection(DcMotor.Direction.REVERSE);
+        transfer.setPower(1.0);   // max power while program is running
+
         telemetry.addLine("Flywheel Speed Adjust ready");
         telemetry.addLine("D-pad UP = increase speed");
         telemetry.addLine("D-pad DOWN = decrease speed");
@@ -69,5 +69,6 @@ public class river_shooter_code extends OpMode {
     @Override
     public void stop() {
         shooter.setVelocity(0);
+        transfer.setPower(0);   // stops when program turns off
     }
 }
