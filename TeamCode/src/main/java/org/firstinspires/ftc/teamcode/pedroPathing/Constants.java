@@ -45,6 +45,8 @@ public class Constants {
             1.4,
             0.5);
 
+    public static PIDFCoefficients flywheelPIDFCoefficients = new PIDFCoefficients(2.5, 0, 0, 13.67);
+
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new FollowerBuilder(followerConstants, hardwareMap)
                 .pathConstraints(pathConstraints)
@@ -68,4 +70,3 @@ public class Constants {
 
 
 }
-
