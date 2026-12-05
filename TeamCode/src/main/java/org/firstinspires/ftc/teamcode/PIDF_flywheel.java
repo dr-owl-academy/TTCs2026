@@ -38,7 +38,7 @@ public class PIDF_flywheel  extends OpMode {
 
     @Override
     public void init() {
-        flywheelMotor = hardwareMap.get(DcMotorEx.class, "flywheel");
+        flywheelMotor = hardwareMap.get(DcMotorEx.class, "pollenShooter");
         flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheelMotor.setDirection(DcMotor.Direction.REVERSE);
 
