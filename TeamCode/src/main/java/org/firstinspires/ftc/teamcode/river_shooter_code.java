@@ -35,7 +35,7 @@ public class river_shooter_code extends OpMode {
 
         transfer = hardwareMap.get(DcMotor.class, TRANSFER_NAME);
         transfer.setDirection(DcMotor.Direction.REVERSE);
-        transfer.setPower(0.75);   // max power while program is running
+        transfer.setPower(1);   // max power while program is running
 
         telemetry.addLine("Flywheel Speed Adjust ready");
         telemetry.addLine("D-pad UP = increase speed");
