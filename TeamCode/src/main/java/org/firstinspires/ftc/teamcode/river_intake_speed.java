@@ -19,7 +19,7 @@ public class river_intake_speed extends OpMode {
     public void init() {
 
         intake = hardwareMap.get(DcMotor.class, "intake");
-        intake.setDirection(DcMotor.Direction.REVERSE);
+        intake.setDirection(DcMotor.Direction.FORWARD);
 
         telemetry.addData("Intake Power", "%.1f", intakePower);
         telemetry.update();
