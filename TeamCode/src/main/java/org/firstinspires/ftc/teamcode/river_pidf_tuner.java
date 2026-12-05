@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @TeleOp(name = "river_pidf_tuner")
@@ -13,6 +14,7 @@ public class river_pidf_tuner  extends OpMode {
 
     // Hardware and tuning variables
     public DcMotorEx flywheelMotor;
+    public DcMotorEx transfer;
     public double TargetVelocity = 2030;
     public double lowVelocity = 900;
     public double curTargetVelocity = TargetVelocity;
@@ -41,6 +43,11 @@ public class river_pidf_tuner  extends OpMode {
         flywheelMotor = hardwareMap.get(DcMotorEx.class, "pollenShooter");
         flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         flywheelMotor.setDirection(DcMotor.Direction.REVERSE);
+
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setPower(1.0);
 
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(p, 0, 0, f);
         flywheelMotor.setPIDFCoefficients(
@@ -128,5 +135,7 @@ public class river_pidf_tuner  extends OpMode {
     @Override
     public void stop() {
         flywheelMotor.setPower(0);
+        transfer.setPower(0);
+
     }
 }
