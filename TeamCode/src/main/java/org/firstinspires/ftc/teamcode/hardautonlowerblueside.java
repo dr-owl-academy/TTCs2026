@@ -206,7 +206,7 @@ public class hardautonlowerblueside extends OpMode {
 
             case PATH2:
                 if (!follower.isBusy()) {
-                    follower.turnTo(Math.toRadians(-1));
+                    follower.followPath(paths[1], true);
                     autoState = AutoState.PATH3;
                 }
                 break;
@@ -220,10 +220,11 @@ public class hardautonlowerblueside extends OpMode {
 
             case PATH4:
                 if (!follower.isBusy()) {
-                    follower.turnTo(Math.toRadians(-108));
+                    follower.followPath(paths[3], true);
                     autoState = AutoState.PATH5;
                 }
                 break;
+
 
             case PATH5:
                 if (!follower.isBusy()) {
@@ -234,10 +235,11 @@ public class hardautonlowerblueside extends OpMode {
 
             case PATH6:
                 if (!follower.isBusy()) {
-                    follower.turnTo(Math.toRadians(113));
+                    follower.followPath(paths[5], true);
                     autoState = AutoState.PATH7;
                 }
                 break;
+
 
             case PATH7:
                 if (!follower.isBusy()) {
@@ -248,10 +250,11 @@ public class hardautonlowerblueside extends OpMode {
 
             case PATH8:
                 if (!follower.isBusy()) {
-                    follower.turnTo(Math.toRadians(116));
+                    follower.followPath(paths[7], true);
                     autoState = AutoState.PATH9;
                 }
                 break;
+
 
             case PATH9:
                 if (!follower.isBusy()) {
@@ -261,7 +264,7 @@ public class hardautonlowerblueside extends OpMode {
                 break;
             case PATH10:
                 if (!follower.isBusy()) {
-                    follower.turnTo(Math.toRadians(70));
+                    follower.followPath(paths[9], true);
                     autoState = AutoState.PATH11;
                 }
                 break;
@@ -273,19 +276,14 @@ public class hardautonlowerblueside extends OpMode {
                 break;
             case PATH12:
                 if (!follower.isBusy()) {
-                    follower.turnTo(Math.toRadians(104));
+                    follower.followPath(paths[11], true);
                     autoState = AutoState.PATH13;
                 }
                 break;
+
+
+
             case PATH13:
-                if (!follower.isBusy()) {
-                    follower.followPath(paths[11], true);
-                    autoState = AutoState.PATH14;
-                }
-                break;
-
-
-            case PATH14:
                 if (!follower.isBusy()) {
                     autoState = AutoState.COMPLETE;
                 }
