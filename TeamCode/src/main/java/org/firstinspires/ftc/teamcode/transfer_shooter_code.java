@@ -40,10 +40,10 @@ public class transfer_shooter_code extends OpMode {
 
         double intakePower = intakeLevel / 10.0;
 
-        intake.setPower(intakePower);
-        transfer.setPower(1.0);
-        pollenshooter.setPower(0.8);
-        nectarshooter.setPower(0.8);
+        intake.setPower(-intakePower);
+        transfer.setPower(-1.0);
+        pollenshooter.setPower(-0.8);
+        nectarshooter.setPower(-0.8);
 
         telemetry.addData("Intake Power", intakePower);
         telemetry.addData("Transfer Power", transfer.getPower());
