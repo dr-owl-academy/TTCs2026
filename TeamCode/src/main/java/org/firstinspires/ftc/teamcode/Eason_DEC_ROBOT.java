@@ -11,9 +11,9 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@TeleOp(name = "Eason_mecanum", group = "StarterBot")
+@TeleOp(name = "Eason_DEC_ROBOT", group = "StarterBot")
 //@Disabled
-public class Eason_mecanum extends OpMode {
+public class Eason_DEC_ROBOT extends OpMode {
     final double FEED_TIME_SECONDS = 0.50; //The feeder servos run this long when a shot is requested.
     final double STOP_SPEED = 0.0; //We send this power to the servos when we want them to stop.
     final double FULL_SPEED = 1.0;
@@ -39,8 +39,15 @@ public class Eason_mecanum extends OpMode {
     private DcMotor rightFront = null;
     private DcMotor leftBack = null;
     private DcMotor rightBack = null;
+    private DcMotorEx transfer;
+    private DcMotorEx intake;
+    private DcMotorEx pollenshooter;
+    private DcMotorEx nectarshooter;
+
     // Change this to your desired starting pose: x, y in inches, heading in radians
     private static final double PINPOINT_IN_PER_TICK = 0.0019684344326;
+    private double intakePower = 0.0;
+    private boolean lastButtonState = false;
 
     ElapsedTime feederTimer = new ElapsedTime();
 
@@ -91,6 +98,10 @@ public class Eason_mecanum extends OpMode {
         rightFront = hardwareMap.get(DcMotor.class, "frontRight");
         leftBack = hardwareMap.get(DcMotor.class, "backLeft");
         rightBack = hardwareMap.get(DcMotor.class, "backRight");
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        pollenshooter = hardwareMap.get(DcMotorEx.class, "pollenshooter");
+        nectarshooter = hardwareMap.get(DcMotorEx.class, "nectarshooter");
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
          * because the axles point in opposite directions. Pushing the left stick forward
@@ -102,6 +113,10 @@ public class Eason_mecanum extends OpMode {
         rightFront.setDirection(DcMotor.Direction.FORWARD);
         leftBack.setDirection(DcMotor.Direction.FORWARD);
         rightBack.setDirection(DcMotor.Direction.FORWARD);
+        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        pollenshooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        nectarshooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
 
         /*
@@ -160,6 +175,20 @@ public class Eason_mecanum extends OpMode {
         double RFPower = rightFront.getPower();
         double LBPower = leftBack.getPower();
         double RBPower = rightBack.getPower();
+        // Each press of gamepad 1 button A raises intake power by 0.1 (max 1.0)
+        boolean buttonState = gamepad1.a;
+        if (buttonState && !lastButtonState) {
+            intakePower = Math.min(1.0, intakePower + 0.1);
+        }
+        lastButtonState = buttonState;
+
+        intake.setPower(intakePower);
+
+        // These motors stay at full power
+        transfer.setPower(1.0);
+        pollenshooter.setPower(1.0);
+        nectarshooter.setPower(1.0);
+
 
 
         /*
@@ -196,6 +225,10 @@ public class Eason_mecanum extends OpMode {
         telemetry.addData("RFPower",RFPower);
         telemetry.addData("LBPower",LBPower);
         telemetry.addData("RBPower",RBPower);
+        telemetry.addData("Intake Power", "%.1f", intakePower);
+        telemetry.addData("Transfer Power", 1.0);
+        telemetry.addData("Pollen Shooter Power", 1.0);
+        telemetry.addData("Nectar Shooter Power", 1.0);
         telemetry.update();
 
     }
@@ -205,6 +238,11 @@ public class Eason_mecanum extends OpMode {
      */
     @Override
     public void stop() {
+        transfer.setPower(0);
+        intake.setPower(0);
+        pollenshooter.setPower(0);
+        nectarshooter.setPower(0);
+
     }
 
     void mecanumDrive(double forward, double strafe, double rotate){
