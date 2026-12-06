@@ -8,42 +8,53 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 @TeleOp(name = "transfer_shooter_code", group = "TeleOp")
 public class transfer_shooter_code extends OpMode {
 
-    private DcMotorEx transfer;
-    private DcMotorEx shooter;
+    private DcMotor transfer;
+    private DcMotor intake;
+    private DcMotorEx pollenshooter;
+    private DcMotorEx nectarshooter;
 
-    // 1.0 is full power. Lower this to spin slower.
-    private static final double POWER = 1.0;
+    // Intake power in tenths (0 to 10), which avoids decimal rounding errors
+    private int intakeLevel = 0;
+
+    // Whether A was held on the previous loop
+    private boolean lastA = false;
 
     @Override
     public void init() {
-        // These names must match your robot configuration
-        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-
-        // Change FORWARD to REVERSE if a motor spins counterclockwise
-        transfer.setDirection(DcMotor.Direction.FORWARD);
-        shooter.setDirection(DcMotor.Direction.FORWARD);
-
-        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-
+        // These names must match the robot configuration exactly
+        transfer = hardwareMap.get(DcMotor.class, "transfer");
+        intake = hardwareMap.get(DcMotor.class, "intake");
+        pollenshooter = hardwareMap.get(DcMotorEx.class, "pollenshooter");
+        nectarshooter = hardwareMap.get(DcMotorEx.class, "nectarshooter");
         telemetry.addData("Status", "Initialized");
     }
 
     @Override
     public void loop() {
-        // Runs repeatedly from Start until Stop is pressed
-        transfer.setPower(POWER);
-        shooter.setPower(POWER);
+        // Add 0.1 once per press of A, up to a maximum of 1.0
+        boolean currentA = gamepad1.a;
+        if (currentA && !lastA && intakeLevel < 10) {
+            intakeLevel++;
+        }
+        lastA = currentA;
 
-        telemetry.addData("Status", "Running");
-        telemetry.addData("Motor 1 Power", transfer.getPower());
-        telemetry.addData("Motor 2 Power", shooter.getPower());
+        double intakePower = intakeLevel / 10.0;
+
+        intake.setPower(intakePower);
+        transfer.setPower(1.0);
+        pollenshooter.setPower(0.8);
+        nectarshooter.setPower(0.8);
+
+        telemetry.addData("Intake Power", intakePower);
+        telemetry.addData("Transfer Power", transfer.getPower());
+        telemetry.addData("Shooter Power", pollenshooter.getPower());
     }
 
     @Override
     public void stop() {
+        intake.setPower(0);
         transfer.setPower(0);
-        shooter.setPower(0);
+        pollenshooter.setPower(0);
+        nectarshooter.setPower(0);
     }
 }
