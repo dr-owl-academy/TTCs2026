@@ -94,10 +94,10 @@ public class Eason_DEC_ROBOT extends OpMode {
          * to 'get' must correspond to the names assigned during the robot configuration
          * step.
          */
-        leftFront = hardwareMap.get(DcMotor.class, "frontLeft");
-        rightFront = hardwareMap.get(DcMotor.class, "frontRight");
-        leftBack = hardwareMap.get(DcMotor.class, "backLeft");
-        rightBack = hardwareMap.get(DcMotor.class, "backRight");
+        leftFront = hardwareMap.get(DcMotor.class, "leftFront");
+        rightFront = hardwareMap.get(DcMotor.class, "rightFront");
+        leftBack = hardwareMap.get(DcMotor.class, "leftBack");
+        rightBack = hardwareMap.get(DcMotor.class, "rightBack");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         pollenshooter = hardwareMap.get(DcMotorEx.class, "pollenshooter");
@@ -111,7 +111,7 @@ public class Eason_DEC_ROBOT extends OpMode {
          */
         leftFront.setDirection(DcMotor.Direction.REVERSE);
         rightFront.setDirection(DcMotor.Direction.FORWARD);
-        leftBack.setDirection(DcMotor.Direction.FORWARD);
+        leftBack.setDirection(DcMotor.Direction.REVERSE);
         rightBack.setDirection(DcMotor.Direction.FORWARD);
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -178,16 +178,16 @@ public class Eason_DEC_ROBOT extends OpMode {
         // Each press of gamepad 1 button A raises intake power by 0.1 (max 1.0)
         boolean buttonState = gamepad1.a;
         if (buttonState && !lastButtonState) {
-            intakePower = Math.min(1.0, intakePower + 0.1);
+            intakePower = Math.min(1.0, intakePower - 0.1);
         }
         lastButtonState = buttonState;
 
         intake.setPower(intakePower);
 
         // These motors stay at full power
-        transfer.setPower(1.0);
-        pollenshooter.setPower(1.0);
-        nectarshooter.setPower(1.0);
+        transfer.setPower(-1.0);
+        pollenshooter.setPower(-1.0);
+        nectarshooter.setPower(-1.0);
 
 
 
