@@ -4,7 +4,6 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -45,8 +44,9 @@ public class KarimDrivingCode extends OpMode {
     // SERVOS
     // =========================
 
-    private Servo rightFlower;
-    private Servo leftFlower;
+    // private Servo rightFlower;
+    // private Servo leftFlower;
+
     private Servo turret;
     private Servo pollenHood;
     private Servo nectarHood;
@@ -78,7 +78,6 @@ public class KarimDrivingCode extends OpMode {
     private static final double TURRET_MANUAL_INCREMENT = 0.005;
     private static final double TURRET_AIM_GAIN = 0.002;
 
-    // Adjust these after testing the camera's targeting positions.
     private static final double AUDIENCE_TARGET_TX = 0.0;
     private static final double NON_AUDIENCE_TARGET_TX = 0.0;
 
@@ -90,7 +89,6 @@ public class KarimDrivingCode extends OpMode {
 
     private static final double HOOD_INCREMENT = 5.0;
 
-    // Assumes a 180-degree servo range.
     private double hoodServoPosition() {
         return hoodAngle / 180.0;
     }
@@ -99,12 +97,12 @@ public class KarimDrivingCode extends OpMode {
     // FLOWER SERVO SETTINGS
     // =========================
 
-    // Calibrate these positions for your actual mechanism.
-    private static final double RIGHT_FLOWER_UP = 1.0;
-    private static final double LEFT_FLOWER_UP = 1.0;
+    // Not installed yet. Keep these settings for later.
+    // private static final double RIGHT_FLOWER_UP = 1.0;
+    // private static final double LEFT_FLOWER_UP = 1.0;
 
-    private static final double RIGHT_FLOWER_DOWN = 0.0;
-    private static final double LEFT_FLOWER_DOWN = 0.0;
+    // private static final double RIGHT_FLOWER_DOWN = 0.0;
+    // private static final double LEFT_FLOWER_DOWN = 0.0;
 
     // =========================
     // BUTTON EDGE DETECTION
@@ -130,14 +128,12 @@ public class KarimDrivingCode extends OpMode {
     public void init() {
 
         // Drive motors
-
         rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
         leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
         rightBack = hardwareMap.get(DcMotorEx.class, "rightBack");
         leftBack = hardwareMap.get(DcMotorEx.class, "leftBack");
 
         // Mechanism motors
-
         intake = hardwareMap.get(DcMotorEx.class, "intake");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
 
@@ -146,8 +142,9 @@ public class KarimDrivingCode extends OpMode {
 
         // Servos
 
-        rightFlower = hardwareMap.get(Servo.class, "rightFlower");
-        leftFlower = hardwareMap.get(Servo.class, "leftFlower");
+        // Flower servos are not installed yet, so do not map them.
+        // rightFlower = hardwareMap.get(Servo.class, "rightFlower");
+        // leftFlower = hardwareMap.get(Servo.class, "leftFlower");
 
         turret = hardwareMap.get(Servo.class, "turret");
 
@@ -155,7 +152,6 @@ public class KarimDrivingCode extends OpMode {
         nectarHood = hardwareMap.get(Servo.class, "nectarHood");
 
         // Set motors to zero power
-
         rightFront.setPower(0);
         leftFront.setPower(0);
         rightBack.setPower(0);
@@ -168,16 +164,18 @@ public class KarimDrivingCode extends OpMode {
         nectarShooter.setPower(0);
 
         // Initial servo positions
-
         turret.setPosition(turretPosition);
 
         pollenHood.setPosition(hoodServoPosition());
         nectarHood.setPosition(hoodServoPosition());
 
-        rightFlower.setPosition(RIGHT_FLOWER_DOWN);
-        leftFlower.setPosition(LEFT_FLOWER_DOWN);
+        // Flower servos are not installed yet.
+        // rightFlower.setPosition(RIGHT_FLOWER_DOWN);
+        // leftFlower.setPosition(LEFT_FLOWER_DOWN);
 
-        // Limelight initialization
+        // =========================
+        // SEPARATE LIMELIGHT DEVICE
+        // =========================
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
@@ -204,7 +202,10 @@ public class KarimDrivingCode extends OpMode {
 
         driveControl();
         intakeControl();
-        flowerControl();
+
+        // Flower control disabled until the servos are installed.
+        // flowerControl();
+
         transferControl();
         flywheelControl();
         hoodControl();
@@ -266,6 +267,8 @@ public class KarimDrivingCode extends OpMode {
     // GAMEPAD 1: FLOWER SERVOS
     // =========================
 
+    // Disabled until rightFlower and leftFlower are installed.
+    /*
     private void flowerControl() {
 
         if (gamepad1.dpad_up) {
@@ -279,6 +282,7 @@ public class KarimDrivingCode extends OpMode {
             leftFlower.setPosition(LEFT_FLOWER_DOWN);
         }
     }
+    */
 
     // =========================
     // GAMEPAD 2: TRANSFER
@@ -313,19 +317,16 @@ public class KarimDrivingCode extends OpMode {
     private void flywheelControl() {
 
         // Start pollen flywheel with RT
-
         if (gamepad2.right_trigger > 0.1) {
             pollenRunning = true;
         }
 
         // Start nectar flywheel with LT
-
         if (gamepad2.left_trigger > 0.1) {
             nectarRunning = true;
         }
 
         // Stop both flywheels with L3 + R3
-
         if (gamepad2.left_stick_button &&
                 gamepad2.right_stick_button) {
 
@@ -334,7 +335,6 @@ public class KarimDrivingCode extends OpMode {
         }
 
         // Nectar speed adjustment using left joystick
-
         boolean nectarUp = gamepad2.left_stick_y < -0.5;
         boolean nectarDown = gamepad2.left_stick_y > 0.5;
 
@@ -352,7 +352,6 @@ public class KarimDrivingCode extends OpMode {
         previousNectarDown = nectarDown;
 
         // Pollen speed adjustment using right joystick
-
         boolean pollenUp = gamepad2.right_stick_y < -0.5;
         boolean pollenDown = gamepad2.right_stick_y > 0.5;
 
@@ -370,7 +369,6 @@ public class KarimDrivingCode extends OpMode {
         previousPollenDown = pollenDown;
 
         // Apply flywheel powers
-
         pollenShooter.setPower(
                 pollenRunning ? pollenPower : 0
         );
@@ -429,7 +427,6 @@ public class KarimDrivingCode extends OpMode {
         boolean manualRight = gamepad2.dpad_right;
 
         // Manual aiming overrides automatic aiming.
-
         if (manualLeft && !previousTurretLeft) {
 
             turretPosition -= TURRET_MANUAL_INCREMENT;
@@ -442,7 +439,6 @@ public class KarimDrivingCode extends OpMode {
 
             // Automatic aiming: X = Audience side
             // Y = Non-audience side
-
             if (gamepad2.x || gamepad2.y) {
 
                 LLResult result = limelight.getLatestResult();
@@ -482,7 +478,6 @@ public class KarimDrivingCode extends OpMode {
         previousTurretRight = manualRight;
 
         // Prevent turret servo from exceeding its limits.
-
         turretPosition = Math.max(0.0,
                 Math.min(1.0, turretPosition));
 
