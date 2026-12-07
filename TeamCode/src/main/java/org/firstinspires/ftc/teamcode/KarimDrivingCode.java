@@ -10,6 +10,10 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.limelightvision.LLResult;
 
+import com.pedropathing.follower.Follower;
+
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+
 @TeleOp(name = "Competition TeleOp", group = "Competition")
 public class KarimDrivingCode extends OpMode {
 
@@ -23,13 +27,10 @@ public class KarimDrivingCode extends OpMode {
     private static final int BLUE_PIPELINE = 0;
 
     // =========================
-    // DRIVE MOTORS
+    // PEDRO PATHING
     // =========================
 
-    private DcMotorEx rightFront;
-    private DcMotorEx leftFront;
-    private DcMotorEx rightBack;
-    private DcMotorEx leftBack;
+    private Follower follower;
 
     // =========================
     // MECHANISM MOTORS
@@ -44,6 +45,7 @@ public class KarimDrivingCode extends OpMode {
     // SERVOS
     // =========================
 
+    // Flower servos are not installed yet.
     // private Servo rightFlower;
     // private Servo leftFlower;
 
@@ -94,17 +96,6 @@ public class KarimDrivingCode extends OpMode {
     }
 
     // =========================
-    // FLOWER SERVO SETTINGS
-    // =========================
-
-    // Not installed yet. Keep these settings for later.
-    // private static final double RIGHT_FLOWER_UP = 1.0;
-    // private static final double LEFT_FLOWER_UP = 1.0;
-
-    // private static final double RIGHT_FLOWER_DOWN = 0.0;
-    // private static final double LEFT_FLOWER_DOWN = 0.0;
-
-    // =========================
     // BUTTON EDGE DETECTION
     // =========================
 
@@ -127,11 +118,8 @@ public class KarimDrivingCode extends OpMode {
     @Override
     public void init() {
 
-        // Drive motors
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
-        rightBack = hardwareMap.get(DcMotorEx.class, "rightBack");
-        leftBack = hardwareMap.get(DcMotorEx.class, "leftBack");
+        // Initialize Pedro Pathing using YOUR Constants class.
+        follower = Constants.createFollower(hardwareMap);
 
         // Mechanism motors
         intake = hardwareMap.get(DcMotorEx.class, "intake");
@@ -141,42 +129,27 @@ public class KarimDrivingCode extends OpMode {
         nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarShooter");
 
         // Servos
-
         // Flower servos are not installed yet, so do not map them.
-        // rightFlower = hardwareMap.get(Servo.class, "rightFlower");
-        // leftFlower = hardwareMap.get(Servo.class, "leftFlower");
 
         turret = hardwareMap.get(Servo.class, "turret");
 
         pollenHood = hardwareMap.get(Servo.class, "pollenHood");
         nectarHood = hardwareMap.get(Servo.class, "nectarHood");
 
-        // Set motors to zero power
-        rightFront.setPower(0);
-        leftFront.setPower(0);
-        rightBack.setPower(0);
-        leftBack.setPower(0);
-
+        // Set mechanism motors to zero power.
         intake.setPower(0);
         transfer.setPower(0);
 
         pollenShooter.setPower(0);
         nectarShooter.setPower(0);
 
-        // Initial servo positions
+        // Initial servo positions.
         turret.setPosition(turretPosition);
 
         pollenHood.setPosition(hoodServoPosition());
         nectarHood.setPosition(hoodServoPosition());
 
-        // Flower servos are not installed yet.
-        // rightFlower.setPosition(RIGHT_FLOWER_DOWN);
-        // leftFlower.setPosition(LEFT_FLOWER_DOWN);
-
-        // =========================
-        // SEPARATE LIMELIGHT DEVICE
-        // =========================
-
+        // Limelight initialization.
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
 
         limelight.pipelineSwitch(
@@ -187,10 +160,25 @@ public class KarimDrivingCode extends OpMode {
 
         telemetry.addLine("Competition TeleOp Initialized");
         telemetry.addData("Alliance", RED_ALLIANCE ? "RED" : "BLUE");
-        telemetry.addData("Limelight Pipeline",
-                RED_ALLIANCE ? RED_PIPELINE : BLUE_PIPELINE);
+        telemetry.addData(
+                "Limelight Pipeline",
+                RED_ALLIANCE ? RED_PIPELINE : BLUE_PIPELINE
+        );
+
+        telemetry.addLine("Pedro Pathing Initialized");
 
         telemetry.update();
+    }
+
+    // =========================
+    // START
+    // =========================
+
+    @Override
+    public void start() {
+
+        // Enable Pedro Pathing's teleop drive mode.
+        follower.startTeleopDrive();
     }
 
     // =========================
@@ -200,15 +188,21 @@ public class KarimDrivingCode extends OpMode {
     @Override
     public void loop() {
 
+        // Update Pedro Pathing.
+        follower.update();
+
         driveControl();
+
         intakeControl();
 
-        // Flower control disabled until the servos are installed.
-        // flowerControl();
+        // Flower control remains disabled until the servos are installed.
 
         transferControl();
+
         flywheelControl();
+
         hoodControl();
+
         turretControl();
 
         telemetry.update();
@@ -220,26 +214,13 @@ public class KarimDrivingCode extends OpMode {
 
     private void driveControl() {
 
-        double y = -gamepad1.left_stick_y;
-        double x = gamepad1.left_stick_x;
-        double rotation = gamepad1.right_stick_x;
-
-        double denominator = Math.max(
-                Math.abs(y) + Math.abs(x) + Math.abs(rotation),
-                1.0
+        // Pedro Pathing handles the drivetrain.
+        follower.setTeleOpDrive(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x,
+                true
         );
-
-        double frontLeftPower = (y + x + rotation) / denominator;
-        double backLeftPower = (y - x + rotation) / denominator;
-
-        double frontRightPower = (y - x - rotation) / denominator;
-        double backRightPower = (y + x - rotation) / denominator;
-
-        leftFront.setPower(frontLeftPower);
-        leftBack.setPower(backLeftPower);
-
-        rightFront.setPower(frontRightPower);
-        rightBack.setPower(backRightPower);
     }
 
     // =========================
@@ -262,27 +243,6 @@ public class KarimDrivingCode extends OpMode {
 
         telemetry.addData("Intake Power", intake.getPower());
     }
-
-    // =========================
-    // GAMEPAD 1: FLOWER SERVOS
-    // =========================
-
-    // Disabled until rightFlower and leftFlower are installed.
-    /*
-    private void flowerControl() {
-
-        if (gamepad1.dpad_up) {
-
-            rightFlower.setPosition(RIGHT_FLOWER_UP);
-            leftFlower.setPosition(LEFT_FLOWER_UP);
-
-        } else if (gamepad1.dpad_down) {
-
-            rightFlower.setPosition(RIGHT_FLOWER_DOWN);
-            leftFlower.setPosition(LEFT_FLOWER_DOWN);
-        }
-    }
-    */
 
     // =========================
     // GAMEPAD 2: TRANSFER
@@ -316,17 +276,17 @@ public class KarimDrivingCode extends OpMode {
 
     private void flywheelControl() {
 
-        // Start pollen flywheel with RT
+        // Start pollen flywheel with RT.
         if (gamepad2.right_trigger > 0.1) {
             pollenRunning = true;
         }
 
-        // Start nectar flywheel with LT
+        // Start nectar flywheel with LT.
         if (gamepad2.left_trigger > 0.1) {
             nectarRunning = true;
         }
 
-        // Stop both flywheels with L3 + R3
+        // Stop both flywheels with L3 + R3.
         if (gamepad2.left_stick_button &&
                 gamepad2.right_stick_button) {
 
@@ -334,41 +294,49 @@ public class KarimDrivingCode extends OpMode {
             nectarRunning = false;
         }
 
-        // Nectar speed adjustment using left joystick
+        // Nectar speed adjustment using left joystick.
         boolean nectarUp = gamepad2.left_stick_y < -0.5;
         boolean nectarDown = gamepad2.left_stick_y > 0.5;
 
         if (nectarUp && !previousNectarUp) {
-            nectarPower = Math.min(1.0,
-                    nectarPower + FLYWHEEL_INCREMENT);
+            nectarPower = Math.min(
+                    1.0,
+                    nectarPower + FLYWHEEL_INCREMENT
+            );
         }
 
         if (nectarDown && !previousNectarDown) {
-            nectarPower = Math.max(0.0,
-                    nectarPower - FLYWHEEL_INCREMENT);
+            nectarPower = Math.max(
+                    0.0,
+                    nectarPower - FLYWHEEL_INCREMENT
+            );
         }
 
         previousNectarUp = nectarUp;
         previousNectarDown = nectarDown;
 
-        // Pollen speed adjustment using right joystick
+        // Pollen speed adjustment using right joystick.
         boolean pollenUp = gamepad2.right_stick_y < -0.5;
         boolean pollenDown = gamepad2.right_stick_y > 0.5;
 
         if (pollenUp && !previousPollenUp) {
-            pollenPower = Math.min(1.0,
-                    pollenPower + FLYWHEEL_INCREMENT);
+            pollenPower = Math.min(
+                    1.0,
+                    pollenPower + FLYWHEEL_INCREMENT
+            );
         }
 
         if (pollenDown && !previousPollenDown) {
-            pollenPower = Math.max(0.0,
-                    pollenPower - FLYWHEEL_INCREMENT);
+            pollenPower = Math.max(
+                    0.0,
+                    pollenPower - FLYWHEEL_INCREMENT
+            );
         }
 
         previousPollenUp = pollenUp;
         previousPollenDown = pollenDown;
 
-        // Apply flywheel powers
+        // Apply flywheel powers.
         pollenShooter.setPower(
                 pollenRunning ? pollenPower : 0
         );
@@ -395,14 +363,18 @@ public class KarimDrivingCode extends OpMode {
 
         if (hoodUp && !previousHoodUp) {
 
-            hoodAngle = Math.min(180.0,
-                    hoodAngle + HOOD_INCREMENT);
+            hoodAngle = Math.min(
+                    180.0,
+                    hoodAngle + HOOD_INCREMENT
+            );
         }
 
         if (hoodDown && !previousHoodDown) {
 
-            hoodAngle = Math.max(0.0,
-                    hoodAngle - HOOD_INCREMENT);
+            hoodAngle = Math.max(
+                    0.0,
+                    hoodAngle - HOOD_INCREMENT
+            );
         }
 
         previousHoodUp = hoodUp;
@@ -437,8 +409,8 @@ public class KarimDrivingCode extends OpMode {
 
         } else {
 
-            // Automatic aiming: X = Audience side
-            // Y = Non-audience side
+            // X = Audience side.
+            // Y = Non-audience side.
             if (gamepad2.x || gamepad2.y) {
 
                 LLResult result = limelight.getLatestResult();
@@ -477,9 +449,11 @@ public class KarimDrivingCode extends OpMode {
         previousTurretLeft = manualLeft;
         previousTurretRight = manualRight;
 
-        // Prevent turret servo from exceeding its limits.
-        turretPosition = Math.max(0.0,
-                Math.min(1.0, turretPosition));
+        // Keep the servo within its limits.
+        turretPosition = Math.max(
+                0.0,
+                Math.min(1.0, turretPosition)
+        );
 
         turret.setPosition(turretPosition);
 
@@ -493,17 +467,17 @@ public class KarimDrivingCode extends OpMode {
     @Override
     public void stop() {
 
-        rightFront.setPower(0);
-        leftFront.setPower(0);
-        rightBack.setPower(0);
-        leftBack.setPower(0);
+        // Stop Pedro Pathing drivetrain.
+        follower.setTeleOpDrive(0, 0, 0, true);
 
+        // Stop mechanism motors.
         intake.setPower(0);
         transfer.setPower(0);
 
         pollenShooter.setPower(0);
         nectarShooter.setPower(0);
 
+        // Stop Limelight.
         limelight.stop();
     }
 }
