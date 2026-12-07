@@ -41,8 +41,8 @@ public class Eason_DEC_ROBOT extends OpMode {
     private DcMotor rightBack = null;
     private DcMotorEx transfer;
     private DcMotorEx intake;
-    private DcMotorEx pollenshooter;
-    private DcMotorEx nectarshooter;
+    private DcMotorEx pollenShooter;
+    private DcMotorEx nectarShooter;
 
     // Change this to your desired starting pose: x, y in inches, heading in radians
     private static final double PINPOINT_IN_PER_TICK = 0.0019684344326;
@@ -100,8 +100,8 @@ public class Eason_DEC_ROBOT extends OpMode {
         rightBack = hardwareMap.get(DcMotor.class, "rightBack");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         intake = hardwareMap.get(DcMotorEx.class, "intake");
-        pollenshooter = hardwareMap.get(DcMotorEx.class, "pollenshooter");
-        nectarshooter = hardwareMap.get(DcMotorEx.class, "nectarshooter");
+        pollenShooter = hardwareMap.get(DcMotorEx.class, "pollenShooter");
+        nectarShooter = hardwareMap.get(DcMotorEx.class, "nectarShooter");
         /*
          * To drive forward, most robots need the motor on one side to be reversed,
          * because the axles point in opposite directions. Pushing the left stick forward
@@ -115,8 +115,8 @@ public class Eason_DEC_ROBOT extends OpMode {
         rightBack.setDirection(DcMotor.Direction.FORWARD);
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         intake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        pollenshooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        nectarshooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        pollenShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        nectarShooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
 
         /*
@@ -186,8 +186,8 @@ public class Eason_DEC_ROBOT extends OpMode {
 
         // These motors stay at full power
         transfer.setPower(-1.0);
-        pollenshooter.setPower(-1.0);
-        nectarshooter.setPower(-1.0);
+        pollenShooter.setPower(-1.0);
+        nectarShooter.setPower(-1.0);
 
 
 
@@ -240,8 +240,8 @@ public class Eason_DEC_ROBOT extends OpMode {
     public void stop() {
         transfer.setPower(0);
         intake.setPower(0);
-        pollenshooter.setPower(0);
-        nectarshooter.setPower(0);
+        pollenShooter.setPower(0);
+        nectarShooter.setPower(0);
 
     }
 
