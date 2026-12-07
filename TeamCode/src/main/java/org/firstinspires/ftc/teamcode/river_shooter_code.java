@@ -14,9 +14,10 @@ public class river_shooter_code extends OpMode {
     private DcMotor transfer;
 
     private static final String SHOOTER_NAME = "pollenShooter";
+    private static final String SHOOTER2 = "nectarShooter";
     private static final String TRANSFER_NAME = "transfer";
 
-    public static PIDFCoefficients flywheelPIDFCoefficients = new PIDFCoefficients(2.5, 0, 0, 13.67);
+    public static PIDFCoefficients pollenflywheelPIDFCoefficients = new PIDFCoefficients(2.5, 0, 0, 13.67);
 
     private double targetVelocity = 0;
     private static final double VELOCITY_STEP = 50;
@@ -32,7 +33,7 @@ public class river_shooter_code extends OpMode {
     public void init() {
         shooter = hardwareMap.get(DcMotorEx.class, SHOOTER_NAME);
         shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, flywheelPIDFCoefficients);
+        shooter.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pollenflywheelPIDFCoefficients);
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         shooter.setVelocity(0);
 
