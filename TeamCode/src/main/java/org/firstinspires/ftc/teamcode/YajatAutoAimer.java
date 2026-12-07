@@ -8,10 +8,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 public class YajatAutoAimer {
 
-    // =========================
-    // TEAM
-    // =========================
-
+    // TEAM SELECTION
     public enum Team {
         BLUE,
         RED
@@ -20,10 +17,7 @@ public class YajatAutoAimer {
     public static Team CURRENT_TEAM = Team.BLUE;
 
 
-    // =========================
     // HIVE SELECTION
-    // =========================
-
     public enum HiveSide {
         NEAR,
         FAR
@@ -31,55 +25,62 @@ public class YajatAutoAimer {
 
     public static HiveSide selectedHive = HiveSide.NEAR;
 
-
-    // =========================
-    // FIELD CONSTANTS
-    // =========================
-
-    private static final double FIELD_CENTER = 72.0;
-    private static final double HIVE_OFFSET = 14.5;
-
-
-    // =========================
-    // TURRET CONSTANTS
-    // =========================
-
-    // Maximum turret rotation from center
-    private static final double MAX_TURRET_ANGLE = 135.0;
-
-    // External gear ratio
-    private static final double GEAR_RATIO = 128.0 / 71.0;
-
-    // Servo rotation range
-    private static final double SERVO_TOTAL_DEGREES = 1800.0;
-
-    // Servo position at turret center
-    private static final double SERVO_CENTER_POSITION = 0.5;
-
-    // Set to -1 if servo direction is reversed
-    private static final double SERVO_DIRECTION = 1.0;
-
-
-    // =========================
-    // BUTTON EDGE DETECTION
-    // =========================
-
     private static boolean lastX = false;
     private static boolean lastY = false;
 
 
-    // =========================
-    // UPDATE CONTROLS
-    // =========================
+    // HIVE COORDINATES
+    private static final double RED_AUDIENCE_X = 57.7;
+    private static final double RED_AUDIENCE_Y = 59.8;
 
+    private static final double RED_NON_AUDIENCE_X = 57.7;
+    private static final double RED_NON_AUDIENCE_Y = 86.0;
+
+    private static final double BLUE_AUDIENCE_X = 84.2;
+    private static final double BLUE_AUDIENCE_Y = 59.8;
+
+    private static final double BLUE_NON_AUDIENCE_X = 84.2;
+    private static final double BLUE_NON_AUDIENCE_Y = 86.0;
+
+
+    // TURRET SETTINGS
+    private static final double MAX_TURRET_ANGLE = 135.0;
+
+    private static final double GEAR_RATIO = 128.0 / 56.8;
+
+    private static final double SERVO_TOTAL_DEGREES = 1800.0;
+
+    private static final double SERVO_CENTER_POSITION = 0.5;
+
+    // Change to -1.0 if the turret rotates in the wrong direction.
+    private static final double SERVO_DIRECTION = 1.0;
+
+
+    // SOFTWARE POSITION TRACKING
+    private static double lastCommandedAngle = 0.0;
+
+    private static double lastServoPosition = 0.5;
+
+
+    // INITIALIZE TURRET
+    public static void initialize(Servo turret) {
+
+        lastCommandedAngle = 0.0;
+        lastServoPosition = SERVO_CENTER_POSITION;
+
+        turret.setPosition(SERVO_CENTER_POSITION);
+    }
+
+
+    // GAMEPAD CONTROLS
     public static void updateControls(Gamepad gamepad2) {
 
-        // X selects Near Hive
+        // X = Near Hive
         if (gamepad2.x && !lastX) {
             selectedHive = HiveSide.NEAR;
         }
 
-        // Y selects Far Hive
+        // Y = Far Hive
         if (gamepad2.y && !lastY) {
             selectedHive = HiveSide.FAR;
         }
@@ -89,195 +90,128 @@ public class YajatAutoAimer {
     }
 
 
-    // =========================
-    // GET TARGET HIVE
-    // =========================
-
+    // GET SELECTED HIVE
     public static Pose getTargetHive() {
 
         double targetX;
         double targetY;
 
-        // Blue is on the right
         if (CURRENT_TEAM == Team.BLUE) {
-            targetX = FIELD_CENTER + HIVE_OFFSET;
-        }
 
-        // Red is on the left
-        else {
-            targetX = FIELD_CENTER - HIVE_OFFSET;
-        }
+            if (selectedHive == HiveSide.NEAR) {
+                targetX = BLUE_AUDIENCE_X;
+                targetY = BLUE_AUDIENCE_Y;
+            } else {
+                targetX = BLUE_NON_AUDIENCE_X;
+                targetY = BLUE_NON_AUDIENCE_Y;
+            }
 
-        // Near Hive
-        if (selectedHive == HiveSide.NEAR) {
-            targetY = FIELD_CENTER - HIVE_OFFSET;
-        }
+        } else {
 
-        // Far Hive
-        else {
-            targetY = FIELD_CENTER + HIVE_OFFSET;
+            if (selectedHive == HiveSide.NEAR) {
+                targetX = RED_AUDIENCE_X;
+                targetY = RED_AUDIENCE_Y;
+            } else {
+                targetX = RED_NON_AUDIENCE_X;
+                targetY = RED_NON_AUDIENCE_Y;
+            }
         }
 
         return new Pose(targetX, targetY, 0);
     }
 
 
-    // =========================
-    // NORMALIZE ANGLE
-    // =========================
+    // NORMALIZE ANGLE TO -180 THROUGH +180
+    public static double normalizeAngle(double angle) {
 
-    private static double normalizeAngle(double angle) {
-
-        while (angle > 180) {
-            angle -= 360;
+        while (angle > 180.0) {
+            angle -= 360.0;
         }
 
-        while (angle < -180) {
-            angle += 360;
+        while (angle < -180.0) {
+            angle += 360.0;
         }
 
         return angle;
     }
 
 
-    // =========================
-    // CALCULATE DESIRED TURRET ANGLE
-    // =========================
-
+    // CALCULATE ANGLE NEEDED TO AIM AT HIVE
     public static double calculateAimAngle(Pose robotPose) {
 
-        Pose targetPose = getTargetHive();
+        Pose targetHive = getTargetHive();
 
-        double deltaX = targetPose.getX() - robotPose.getX();
-        double deltaY = targetPose.getY() - robotPose.getY();
+        double deltaX = targetHive.getX() - robotPose.getX();
+        double deltaY = targetHive.getY() - robotPose.getY();
 
-        // Angle from robot to hive in field coordinates
         double fieldAngle = Math.toDegrees(
                 Math.atan2(deltaY, deltaX)
         );
 
-        // Convert robot heading from radians to degrees
         double robotHeading = Math.toDegrees(
                 robotPose.getHeading()
         );
 
-        // Convert field angle into robot-relative angle
         return normalizeAngle(fieldAngle - robotHeading);
     }
 
 
-    // =========================
-    // FIND SAFE TURRET ANGLE
-    // =========================
-
-    private static double getSafeTargetAngle(
-            double desiredAngle,
-            double currentTurretAngle
-    ) {
-
-        double bestAngle = Double.NaN;
-        double shortestMovement = Double.MAX_VALUE;
-
-        // Check equivalent angles within one revolution
-        for (int i = -1; i <= 1; i++) {
-
-            double candidate = desiredAngle + (360.0 * i);
-
-            // Reject angles outside the safe range
-            if (candidate < -MAX_TURRET_ANGLE ||
-                    candidate > MAX_TURRET_ANGLE) {
-
-                continue;
-            }
-
-            double movement = Math.abs(
-                    candidate - currentTurretAngle
-            );
-
-            // Choose the closest safe angle
-            if (movement < shortestMovement) {
-
-                shortestMovement = movement;
-                bestAngle = candidate;
-            }
-        }
-
-        return bestAngle;
-    }
-
-
-    // =========================
     // CONVERT TURRET ANGLE TO SERVO POSITION
-    // =========================
+    public static double turretAngleToServoPosition(double turretAngle) {
 
-    private static double turretAngleToServoPosition(
-            double turretAngle
-    ) {
-
-        // Convert turret degrees into servo degrees
         double servoAngle = turretAngle * GEAR_RATIO;
 
-        // Convert servo degrees into normalized position
-        double position = SERVO_CENTER_POSITION
-                + (SERVO_DIRECTION * servoAngle
-                / SERVO_TOTAL_DEGREES);
+        double servoPosition =
+                SERVO_CENTER_POSITION
+                        + SERVO_DIRECTION * servoAngle / SERVO_TOTAL_DEGREES;
 
-        // Final position safety limits
-        return Math.max(0.0, Math.min(1.0, position));
+        return Math.max(0.0, Math.min(1.0, servoPosition));
     }
 
 
-    // =========================
-    // AUTO AIM
-    // =========================
+    // CONTINUOUS AUTO AIM
+    public static void autoAim(Pose robotPose, Servo turret) {
 
-    public static void auto_aim(
-            Pose robotPose,
-            double turretAngle,
-            Servo turretServo
-    ) {
-
-        // Reject invalid turret readings
-        if (turretAngle < -MAX_TURRET_ANGLE ||
-                turretAngle > MAX_TURRET_ANGLE) {
-
-            return;
-        }
-
-        // Calculate desired angle toward hive
         double desiredAngle = calculateAimAngle(robotPose);
 
-        // Find an equivalent angle inside the safe range
-        double safeTargetAngle = getSafeTargetAngle(
-                desiredAngle,
-                turretAngle
-        );
+        // Do not command the turret outside its permitted range.
+        if (desiredAngle < -MAX_TURRET_ANGLE ||
+                desiredAngle > MAX_TURRET_ANGLE) {
 
-        // If target is in the blind spot, hold position
-        if (Double.isNaN(safeTargetAngle)) {
+            // Keep the previous servo command.
+            turret.setPosition(lastServoPosition);
+
             return;
         }
 
-        // Convert target angle to servo position
-        double servoPosition = turretAngleToServoPosition(
-                safeTargetAngle
-        );
+        // Calculate the servo position.
+        double servoPosition =
+                turretAngleToServoPosition(desiredAngle);
 
-        // Move turret
-        turretServo.setPosition(servoPosition);
+        // Remember the latest commanded position.
+        lastCommandedAngle = desiredAngle;
+        lastServoPosition = servoPosition;
+
+        // Move the turret.
+        turret.setPosition(servoPosition);
     }
 
 
-    // =========================
-    // GET SELECTED HIVE NAME
-    // =========================
-
+    // TELEMETRY HELPERS
     public static String getSelectedHiveName() {
 
         if (selectedHive == HiveSide.NEAR) {
-            return "Near Hive";
+            return "Near Hive (Audience)";
         }
 
-        return "Far Hive";
+        return "Far Hive (Non-Audience)";
+    }
+
+    public static double getLastCommandedAngle() {
+        return lastCommandedAngle;
+    }
+
+    public static double getLastServoPosition() {
+        return lastServoPosition;
     }
 }
