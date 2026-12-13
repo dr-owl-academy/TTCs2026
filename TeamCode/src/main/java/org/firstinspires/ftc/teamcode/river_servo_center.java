@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 @TeleOp
 public class river_servo_center extends LinearOpMode {
     private Servo turret;
-    private Servo sorter;
+ //   private Servo sorter;
     private Servo rightFlower;
     private Servo leftFlower;
     private Servo pollenHood;
@@ -16,7 +16,7 @@ public class river_servo_center extends LinearOpMode {
     @Override
     public void runOpMode() {
         turret = hardwareMap.get(Servo.class, "turret");
-        sorter = hardwareMap.get(Servo.class, "sorter");
+       // sorter = hardwareMap.get(Servo.class, "sorter");
         rightFlower = hardwareMap.get(Servo.class,"rightFlower");
         leftFlower = hardwareMap.get(Servo.class, "leftFlower");
         pollenHood = hardwareMap.get(Servo.class, "pollenHood");
@@ -26,7 +26,7 @@ public class river_servo_center extends LinearOpMode {
 
 
         turret.setPosition(0);
-        sorter.setPosition(0);
+ //       sorter.setPosition(0);
         rightFlower.setPosition(0);
         leftFlower.setPosition(0);
         pollenHood.setPosition(0);
@@ -40,8 +40,8 @@ public class river_servo_center extends LinearOpMode {
             telemetry.addData("Turret Position", turret.getPosition());
             telemetry.update();
 
-            sorter.setPosition(0.5);
-            telemetry.addData("Sorter Position", sorter.getPosition());
+     //       sorter.setPosition(0.5);
+       //     telemetry.addData("Sorter Position", sorter.getPosition());
             telemetry.update();
 
             rightFlower.setPosition(0.5);
